@@ -25,12 +25,20 @@ export function EditDataDrawer({
 
   const [newBillName, setNewBillName] = useState("");
   const [newBillAmt, setNewBillAmt] = useState("");
+  const [newBillDate, setNewBillDate] = useState("");
+  const [newBillEssential, setNewBillEssential] = useState(true);
   const [newSubName, setNewSubName] = useState("");
   const [newSubAmt, setNewSubAmt] = useState("");
+  const [newSubDate, setNewSubDate] = useState("");
   const [newOffName, setNewOffName] = useState("");
   const [newOffAmt, setNewOffAmt] = useState("");
   const [cycleBalance, setCycleBalance] = useState("");
   const [cyclePayday, setCyclePayday] = useState("");
+
+  // Local draft strings so typing core numbers commits 1 clean undo snapshot on blur
+  const [balanceDraft, setBalanceDraft] = useState<string | null>(null);
+  const [dailyDraft, setDailyDraft] = useState<string | null>(null);
+  const [bufferDraft, setBufferDraft] = useState<string | null>(null);
 
   if (!open) return null;
 
@@ -114,8 +122,17 @@ export function EditDataDrawer({
                 Current Balance
                 <input
                   type="number"
-                  value={state.currentBalance}
-                  onChange={(e) => confirmBalance(Number(e.target.value) || 0)}
+                  value={balanceDraft ?? String(state.currentBalance)}
+                  onChange={(e) => setBalanceDraft(e.target.value)}
+                  onBlur={() => {
+                    if (balanceDraft !== null) {
+                      const val = Number(balanceDraft);
+                      if (Number.isFinite(val) && val !== state.currentBalance) {
+                        confirmBalance(val);
+                      }
+                      setBalanceDraft(null);
+                    }
+                  }}
                   className="num mt-1 h-11 w-full rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-ink"
                 />
               </label>
@@ -132,10 +149,17 @@ export function EditDataDrawer({
                 Daily Essentials
                 <input
                   type="number"
-                  value={state.dailyEssentialRate}
-                  onChange={(e) =>
-                    updateNumbers({ dailyEssentialRate: Math.max(0, Number(e.target.value) || 0) })
-                  }
+                  value={dailyDraft ?? String(state.dailyEssentialRate)}
+                  onChange={(e) => setDailyDraft(e.target.value)}
+                  onBlur={() => {
+                    if (dailyDraft !== null) {
+                      const val = Math.max(0, Number(dailyDraft) || 0);
+                      if (val !== state.dailyEssentialRate) {
+                        updateNumbers({ dailyEssentialRate: val });
+                      }
+                      setDailyDraft(null);
+                    }
+                  }}
                   className="num mt-1 h-11 w-full rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-ink"
                 />
               </label>
@@ -143,10 +167,17 @@ export function EditDataDrawer({
                 Protected Buffer
                 <input
                   type="number"
-                  value={state.protectedBuffer}
-                  onChange={(e) =>
-                    updateNumbers({ protectedBuffer: Math.max(0, Number(e.target.value) || 0) })
-                  }
+                  value={bufferDraft ?? String(state.protectedBuffer)}
+                  onChange={(e) => setBufferDraft(e.target.value)}
+                  onBlur={() => {
+                    if (bufferDraft !== null) {
+                      const val = Math.max(0, Number(bufferDraft) || 0);
+                      if (val !== state.protectedBuffer) {
+                        updateNumbers({ protectedBuffer: val });
+                      }
+                      setBufferDraft(null);
+                    }
+                  }}
                   className="num mt-1 h-11 w-full rounded-lg border border-line bg-canvas px-3 text-sm font-semibold text-ink"
                 />
               </label>
@@ -179,43 +210,64 @@ export function EditDataDrawer({
                 </button>
               </div>
             ))}
-            <div className="flex gap-2">
-              <input
-                type="text"
-                placeholder="Bill name"
-                value={newBillName}
-                onChange={(e) => setNewBillName(e.target.value)}
-                className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-canvas px-3 text-xs text-ink"
-              />
-              <input
-                type="number"
-                placeholder="Amount"
-                value={newBillAmt}
-                onChange={(e) => setNewBillAmt(e.target.value)}
-                className="num h-10 w-24 rounded-lg border border-line bg-canvas px-3 text-xs text-ink"
-              />
-              <button
-                type="button"
-                aria-label="Add bill"
-                onClick={() => {
-                  const amt = Number(newBillAmt);
-                  if (!newBillName.trim() || !(amt > 0)) return;
-                  upsertBill({
-                    id: `b${Date.now() % 10000}`,
-                    name: newBillName.trim(),
-                    amount: amt,
-                    dueDate: addDays(today, 3),
-                    status: "upcoming",
-                    essential: false,
-                    recurring: true,
-                  });
-                  setNewBillName("");
-                  setNewBillAmt("");
-                }}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ink text-canvas"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
+            <div className="space-y-2 rounded-lg border border-line bg-canvas/40 p-2.5">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Bill name"
+                  value={newBillName}
+                  onChange={(e) => setNewBillName(e.target.value)}
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-card px-3 text-xs text-ink"
+                />
+                <input
+                  type="number"
+                  placeholder="Amount"
+                  value={newBillAmt}
+                  onChange={(e) => setNewBillAmt(e.target.value)}
+                  className="num h-10 w-24 rounded-lg border border-line bg-card px-3 text-xs text-ink"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="date"
+                  aria-label="New bill due date"
+                  value={newBillDate || addDays(today, 3)}
+                  onChange={(e) => setNewBillDate(e.target.value)}
+                  className="num h-9 min-w-0 flex-1 rounded-lg border border-line bg-card px-2.5 text-xs text-ink"
+                />
+                <label className="flex shrink-0 items-center gap-1.5 text-xs text-ink-2">
+                  <input
+                    type="checkbox"
+                    checked={newBillEssential}
+                    onChange={(e) => setNewBillEssential(e.target.checked)}
+                    className="h-4 w-4 accent-[#141413]"
+                  />
+                  Essential
+                </label>
+                <button
+                  type="button"
+                  aria-label="Add bill"
+                  onClick={() => {
+                    const amt = Number(newBillAmt);
+                    if (!newBillName.trim() || !(amt > 0)) return;
+                    upsertBill({
+                      id: `b${Date.now() % 10000}`,
+                      name: newBillName.trim(),
+                      amount: amt,
+                      dueDate: newBillDate || addDays(today, 3),
+                      status: "upcoming",
+                      essential: newBillEssential,
+                      recurring: true,
+                    });
+                    setNewBillName("");
+                    setNewBillAmt("");
+                    setNewBillDate("");
+                  }}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-canvas"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -245,42 +297,54 @@ export function EditDataDrawer({
                 </button>
               </div>
             ))}
-            <div className="flex gap-2">
-              <input
-                type="text"
-                placeholder="Subscription"
-                value={newSubName}
-                onChange={(e) => setNewSubName(e.target.value)}
-                className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-canvas px-3 text-xs text-ink"
-              />
-              <input
-                type="number"
-                placeholder="Monthly"
-                value={newSubAmt}
-                onChange={(e) => setNewSubAmt(e.target.value)}
-                className="num h-10 w-24 rounded-lg border border-line bg-canvas px-3 text-xs text-ink"
-              />
-              <button
-                type="button"
-                aria-label="Add subscription"
-                onClick={() => {
-                  const amt = Number(newSubAmt);
-                  if (!newSubName.trim() || !(amt > 0)) return;
-                  upsertSubscription({
-                    id: `s${Date.now() % 10000}`,
-                    name: newSubName.trim(),
-                    monthlyCost: amt,
-                    billingDate: addDays(today, 4),
-                    category: "other",
-                    status: "active",
-                  });
-                  setNewSubName("");
-                  setNewSubAmt("");
-                }}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ink text-canvas"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
+            <div className="space-y-2 rounded-lg border border-line bg-canvas/40 p-2.5">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Subscription"
+                  value={newSubName}
+                  onChange={(e) => setNewSubName(e.target.value)}
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-card px-3 text-xs text-ink"
+                />
+                <input
+                  type="number"
+                  placeholder="Monthly"
+                  value={newSubAmt}
+                  onChange={(e) => setNewSubAmt(e.target.value)}
+                  className="num h-10 w-24 rounded-lg border border-line bg-card px-3 text-xs text-ink"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="date"
+                  aria-label="New subscription billing date"
+                  value={newSubDate || addDays(today, 4)}
+                  onChange={(e) => setNewSubDate(e.target.value)}
+                  className="num h-9 min-w-0 flex-1 rounded-lg border border-line bg-card px-2.5 text-xs text-ink"
+                />
+                <button
+                  type="button"
+                  aria-label="Add subscription"
+                  onClick={() => {
+                    const amt = Number(newSubAmt);
+                    if (!newSubName.trim() || !(amt > 0)) return;
+                    upsertSubscription({
+                      id: `s${Date.now() % 10000}`,
+                      name: newSubName.trim(),
+                      monthlyCost: amt,
+                      billingDate: newSubDate || addDays(today, 4),
+                      category: "other",
+                      status: "active",
+                    });
+                    setNewSubName("");
+                    setNewSubAmt("");
+                    setNewSubDate("");
+                  }}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-canvas"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
 

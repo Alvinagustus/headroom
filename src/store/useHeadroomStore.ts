@@ -3,8 +3,10 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
+  addDays,
   computeHeadroom,
   localToday,
+  nextChargeDate,
   type BillItem,
   type FinancialState,
   type OffsetLever,
@@ -393,6 +395,7 @@ export const useHeadroomStore = create<HeadroomStore>()(
       startNewCycle: (nextPayday, newBalance) => {
         const cur = get();
         const today = localToday();
+        const tomorrow = addDays(today, 1);
         set({
           history: pushSnapshot(cur),
           paydayShiftDays: 0,
@@ -410,6 +413,7 @@ export const useHeadroomStore = create<HeadroomStore>()(
                 ? {
                     ...b,
                     status: "upcoming" as const,
+                    dueDate: nextChargeDate(b.originalDueDate ?? b.dueDate, tomorrow),
                     originalDueDate: undefined,
                   }
                 : b

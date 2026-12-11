@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { PRESET_IDS, type PresetId } from "../../lib/presets.ts";
 import { useHeadroomStore } from "../../store/useHeadroomStore.ts";
 
@@ -40,23 +40,29 @@ export function AppHeader({ onOpenEdit }: { onOpenEdit: () => void }) {
             <label htmlFor="preset-select" className="sr-only">
               Select sample preset
             </label>
-            <select
-              id="preset-select"
-              value={isSample ? presetId : "custom"}
-              onChange={(e) => {
-                if (e.target.value !== "custom") {
-                  loadPreset(e.target.value as PresetId);
-                }
-              }}
-              className="h-9 max-w-[116px] truncate rounded-lg border border-line bg-card px-2 text-xs font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:max-w-none sm:px-2.5 sm:text-sm"
-            >
-              {!isSample && <option value="custom">My Ledger</option>}
-              {PRESET_IDS.map((id) => (
-                <option key={id} value={id}>
-                  {PRESET_NAMES[id]}
-                </option>
-              ))}
-            </select>
+            <div className="relative flex items-center">
+              <select
+                id="preset-select"
+                value={isSample ? presetId : "custom"}
+                onChange={(e) => {
+                  if (e.target.value !== "custom") {
+                    loadPreset(e.target.value as PresetId);
+                  }
+                }}
+                className="h-9 max-w-[126px] appearance-none truncate rounded-lg border border-line bg-card py-0 pl-2.5 pr-7 text-xs font-medium leading-none text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:max-w-none sm:text-sm"
+              >
+                {!isSample && <option value="custom">My Ledger</option>}
+                {PRESET_IDS.map((id) => (
+                  <option key={id} value={id}>
+                    {PRESET_NAMES[id]}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-ink-2"
+              />
+            </div>
             {isSample && !dirty && (
               <span className="hidden rounded-full bg-[#EFECE4] px-2.5 py-1 text-[11px] font-medium text-ink-2 sm:inline-block">
                 Sample Data

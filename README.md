@@ -56,7 +56,7 @@ Then run:
 
 ```bash
 npm run generate   # regenerates src/lib/library.spec.json from src/lib/openuiLibrary.tsx
-npm test           # runs 121 deterministic unit assertions (Vitest)
+npm test           # runs 28 tests (121 deterministic assertions) via Vitest
 npm run dev        # opens http://127.0.0.1:3000
 ```
 
@@ -75,7 +75,7 @@ Then visit `http://127.0.0.1:3000/?prewarm=1` once to hydrate `localStorage`. Al
 ## Verification & Eval Evidence
 
 - **Gate A — OpenUI Live Proof:** [docs/gate-a.log](docs/gate-a.log)
-- **Gate B — Deterministic Engine:** `npm test` (121/121 assertions across engine, presets, rebasing, parser, and guards)
+- **Gate B — Deterministic Engine:** `npm test` (28 tests / 121 assertions across engine, presets, rebasing, parser, and guards)
 - **Gate C — Composition Eval (15 cases × 3 runs + 2 route tests):** [docs/gate-c.md](docs/gate-c.md) — **15/15 PASS**, 13 distinct fingerprints, 0 money literals, 0 over-5 block violations
 - **Gate D & E — Resilience & 375px Mobile Audit:** [docs/gate-d.md](docs/gate-d.md)
 
