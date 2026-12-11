@@ -109,10 +109,13 @@ export function PurchaseImpactCard({
               step={step}
               value={clampedValue}
               onChange={(e) =>
-                setActivePurchase({
-                  label: purchase.label,
-                  amount: Math.min(sliderMax, Number(e.target.value)),
-                })
+                setActivePurchase(
+                  {
+                    label: purchase.label,
+                    amount: Math.min(sliderMax, Number(e.target.value)),
+                  },
+                  false
+                )
               }
               className="ledger-range ledger-range-transparent relative z-20 w-full"
             />

@@ -59,6 +59,8 @@ export default function HeadroomPage() {
   const [input, setInput] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [prewarmStatus, setPrewarmStatus] = useState<string | null>(null);
+  const [currencyHint, setCurrencyHint] = useState<"USD" | "IDR" | null>(null);
+  const loadPreset = useHeadroomStore((s) => s.loadPreset);
   const abortRef = useRef<AbortController | null>(null);
   const reportedErrorsRef = useRef<Set<string>>(new Set());
 
@@ -101,6 +103,11 @@ export default function HeadroomPage() {
       // 2. Local 0ms parse & apply
       const storeBefore = useHeadroomStore.getState();
       const parsedPurchase = parsePurchase(intent, storeBefore.state.currency);
+      const otherCurrency = storeBefore.state.currency === "USD" ? "IDR" : "USD";
+      const otherParsed = !parsedPurchase
+        ? parsePurchase(intent, otherCurrency)
+        : undefined;
+      setCurrencyHint(otherParsed ? otherCurrency : null);
       const parsedShift = parsePaydayShift(intent);
 
       if (opts?.preserveContext) {
@@ -318,6 +325,28 @@ export default function HeadroomPage() {
             </div>
           )}
 
+          {currencyHint && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F3D99B] bg-[#FFFBEB] px-4 py-2.5 text-xs text-ink">
+              <span>
+                Detected a <strong>{currencyHint}</strong> amount while in{" "}
+                <strong>{state.currency}</strong> mode.
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const targetPreset =
+                    currencyHint === "IDR" ? "idr_mode" : "tight_usd";
+                  loadPreset(targetPreset);
+                  setCurrencyHint(null);
+                  setTimeout(() => void submitIntent(input), 0);
+                }}
+                className="min-h-[34px] rounded-lg bg-ink px-3 text-xs font-semibold text-canvas hover:opacity-90"
+              >
+                Switch to {currencyHint} &amp; re-check
+              </button>
+            </div>
+          )}
+
           {/* Error banner + Rebuild screen pill */}
           {(composeError || isStaleScreen) && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-xs">
@@ -389,7 +418,7 @@ export default function HeadroomPage() {
                       key={q}
                       type="button"
                       onClick={() => void submitIntent(q)}
-                      className="min-h-[44px] rounded-xl border border-line bg-canvas px-4 py-2 text-left text-xs font-medium text-ink transition-colors hover:border-ink/40 hover:bg-[#EFECE4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:text-sm"
+                      className="min-h-[44px] max-w-full whitespace-normal break-words rounded-xl border border-line bg-canvas px-4 py-2 text-left text-xs font-medium text-ink transition-colors hover:border-ink/40 hover:bg-[#EFECE4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:text-sm"
                     >
                       {q}
                     </button>

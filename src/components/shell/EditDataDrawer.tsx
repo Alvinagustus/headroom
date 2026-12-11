@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { CalendarCheck, Plus, Trash2, X } from "lucide-react";
 import { addDays, localToday } from "../../lib/headroomEngine.ts";
 import { useHeadroomStore } from "../../store/useHeadroomStore.ts";
 
@@ -15,6 +15,7 @@ export function EditDataDrawer({
   const state = useHeadroomStore((s) => s.state);
   const updateNumbers = useHeadroomStore((s) => s.updateNumbers);
   const confirmBalance = useHeadroomStore((s) => s.confirmBalance);
+  const startNewCycle = useHeadroomStore((s) => s.startNewCycle);
   const upsertBill = useHeadroomStore((s) => s.upsertBill);
   const removeBill = useHeadroomStore((s) => s.removeBill);
   const upsertSubscription = useHeadroomStore((s) => s.upsertSubscription);
@@ -28,6 +29,8 @@ export function EditDataDrawer({
   const [newSubAmt, setNewSubAmt] = useState("");
   const [newOffName, setNewOffName] = useState("");
   const [newOffAmt, setNewOffAmt] = useState("");
+  const [cycleBalance, setCycleBalance] = useState("");
+  const [cyclePayday, setCyclePayday] = useState("");
 
   if (!open) return null;
 
@@ -59,6 +62,48 @@ export function EditDataDrawer({
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+          {/* New Pay Cycle (for returning on payday) */}
+          <div className="rounded-xl border border-line bg-canvas/70 p-3.5">
+            <div className="flex items-center gap-2 text-xs font-bold text-ink">
+              <CalendarCheck className="h-3.5 w-3.5 text-safe-fg" />
+              <span>Start New Pay Cycle</span>
+            </div>
+            <p className="mt-0.5 text-[11px] text-ink-2">
+              Got paid? Enter your new balance &amp; next payday to roll recurring bills forward.
+            </p>
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              <input
+                type="number"
+                placeholder={`Balance (${state.currency})`}
+                value={cycleBalance}
+                onChange={(e) => setCycleBalance(e.target.value)}
+                className="num h-10 rounded-lg border border-line bg-card px-2.5 text-xs font-medium text-ink"
+              />
+              <input
+                type="date"
+                aria-label="Next payday date"
+                value={cyclePayday || addDays(today, 14)}
+                onChange={(e) => setCyclePayday(e.target.value)}
+                className="num h-10 rounded-lg border border-line bg-card px-2.5 text-xs font-medium text-ink"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const bal = Number(cycleBalance);
+                if (!(bal > 0)) return;
+                startNewCycle(cyclePayday || addDays(today, 14), bal);
+                setCycleBalance("");
+                setCyclePayday("");
+                onClose();
+              }}
+              className="mt-2.5 h-9 w-full rounded-lg bg-ink text-xs font-semibold text-canvas hover:opacity-90 disabled:opacity-40"
+              disabled={!(Number(cycleBalance) > 0)}
+            >
+              Roll into next pay cycle
+            </button>
+          </div>
+
           {/* Core numbers */}
           <div className="space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-ink-2">

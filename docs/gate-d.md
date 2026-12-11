@@ -24,9 +24,11 @@ Verified on `http://127.0.0.1:3000/?prewarm=1`:
 - **Horizontal overflow:** `maxRight = 360 <= 375`, `offenders = []`, horizontal wheel delta `0px` (zero horizontal scroll).
 - **Header layout:** `HEADROOM` wordmark (`right=142.75`), preset select (`x=156.94..272.94`), single-line `Edit` button (`x=278.94..344`) — zero overlap.
 - **Compact IDR formatting:** `Rp1,13jt`, `Rp1,5jt`, `Rp113rb/d`.
-- **Reduced motion:** `@media (prefers-reduced-motion: reduce)` in `src/app/globals.css` disables ignite/extinguish keyframes and hides rising embers/smoke while keeping the static scorched edge visible.
+- **Reduced motion:** `BurnEffect.tsx` checks `window.matchMedia("(prefers-reduced-motion: reduce)")` and renders a single static jagged charred edge + ember rim with zero `requestAnimationFrame` loop; `globals.css` disables entrance animations under `@media (prefers-reduced-motion: reduce)`.
+- **BurnEffect lifecycle:** Exiting `OVER_LIMIT` transitions `ignite/settle → extinguish (700ms smoke cooldown) → idle`, canceling the `requestAnimationFrame` loop cleanly.
 
 ### Evidence Screenshots
 
-- [mobile-375px-idr.png](gate-d-mobile-idr.png) — 375px Rupiah Demo (IDR) compact formatting
-- [mobile-375px-overlimit.png](gate-d-mobile-overlimit.png) — 375px fixed header + `OVER LIMIT` `BurnEffect` + `PurchaseImpactCard`
+- [gate-d-desktop-burn.png](gate-d-desktop-burn.png) — Desktop 1280×850 `OVER LIMIT` native Canvas fire + `$1,650` max slider + crimson over-limit bar + clean `$0/d` allowance
+- [gate-d-mobile-overlimit.png](gate-d-mobile-overlimit.png) — 375px fixed header + native Canvas `BurnEffect` + `PurchaseImpactCard`
+- [gate-d-mobile-idr.png](gate-d-mobile-idr.png) — 375px fixed header + Rupiah Demo (IDR) compact formatting (`Rp1,13jt`, `Rp1,5jt`, `Rp113rb/d`)

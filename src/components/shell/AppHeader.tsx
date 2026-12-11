@@ -42,10 +42,15 @@ export function AppHeader({ onOpenEdit }: { onOpenEdit: () => void }) {
             </label>
             <select
               id="preset-select"
-              value={isSample ? presetId : "tight_usd"}
-              onChange={(e) => loadPreset(e.target.value as PresetId)}
+              value={isSample ? presetId : "custom"}
+              onChange={(e) => {
+                if (e.target.value !== "custom") {
+                  loadPreset(e.target.value as PresetId);
+                }
+              }}
               className="h-9 max-w-[116px] truncate rounded-lg border border-line bg-card px-2 text-xs font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink sm:max-w-none sm:px-2.5 sm:text-sm"
             >
+              {!isSample && <option value="custom">My Ledger</option>}
               {PRESET_IDS.map((id) => (
                 <option key={id} value={id}>
                   {PRESET_NAMES[id]}

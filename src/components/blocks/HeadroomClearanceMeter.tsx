@@ -69,12 +69,12 @@ export function HeadroomClearanceMeter({ compact = false }: { compact?: boolean 
         </div>
         <div className="text-right">
           <div className="num text-xl font-bold leading-[1.1] text-ink">
-            {fmt(res.dailyAllowanceAfter)}
+            {fmt(Math.max(0, res.dailyAllowanceAfter))}
             <span className="text-xs font-normal text-ink-2">/day</span>
           </div>
           {!compact && state.activePurchase && (
             <div className="num text-xs text-ink-2">
-              was {fmt(res.dailyAllowanceBefore)}/day
+              was {fmt(Math.max(0, res.dailyAllowanceBefore))}/day
             </div>
           )}
         </div>

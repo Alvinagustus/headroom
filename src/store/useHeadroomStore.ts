@@ -83,7 +83,8 @@ interface HeadroomStore {
     >
   ): void;
   confirmBalance(amount: number): void;
-  setActivePurchase(p?: PurchaseContext): void;
+  startNewCycle(nextPayday: string, newBalance: number): void;
+  setActivePurchase(p?: PurchaseContext, recordHistory?: boolean): void;
   setPaydayShift(days: number): void;
   setStreamingResponse(raw: string | null): void;
   commitResponse(response: string, signature: string, intent?: string): void;
@@ -192,7 +193,8 @@ export const useHeadroomStore = create<HeadroomStore>()(
             activePurchase: purchase,
           },
           paydayShiftDays: shift,
-          lastUndoLabel: "Updated context",
+          // Do not spam floating UndoToast on normal search queries (TruthStrip Undo remains available)
+          lastUndoLabel: null,
         });
       },
 
@@ -388,15 +390,47 @@ export const useHeadroomStore = create<HeadroomStore>()(
         });
       },
 
-      setActivePurchase: (p) => {
+      startNewCycle: (nextPayday, newBalance) => {
         const cur = get();
+        const today = localToday();
         set({
           history: pushSnapshot(cur),
+          paydayShiftDays: 0,
+          state: {
+            ...cur.state,
+            presetId: "custom",
+            presetLabel: "My Ledger",
+            dirty: true,
+            currentBalance: newBalance,
+            balanceConfirmedOn: today,
+            paydayDate: nextPayday,
+            activePurchase: undefined,
+            bills: cur.state.bills.map((b) =>
+              b.recurring
+                ? {
+                    ...b,
+                    status: "upcoming" as const,
+                    originalDueDate: undefined,
+                  }
+                : b
+            ),
+            offsets: cur.state.offsets.map((o) => ({ ...o, active: false })),
+          },
+          lastUndoLabel: "Started new pay cycle",
+        });
+      },
+
+      setActivePurchase: (p, recordHistory = true) => {
+        const cur = get();
+        set({
+          ...(recordHistory ? { history: pushSnapshot(cur) } : {}),
           state: {
             ...cur.state,
             activePurchase: p,
           },
-          lastUndoLabel: p ? `Set purchase (${p.label})` : "Cleared purchase",
+          ...(recordHistory
+            ? { lastUndoLabel: p ? `Set purchase (${p.label})` : "Cleared purchase" }
+            : {}),
         });
       },
 

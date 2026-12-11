@@ -49,33 +49,43 @@ export function BurnEffect({ active }: { active: boolean }) {
   const [phase, setPhase] = useState<BurnPhase>(() => (active ? "ignite" : "idle"));
   const phaseRef = useRef<BurnPhase>(phase);
   const prevActive = useRef<boolean>(active);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     phaseRef.current = phase;
   }, [phase]);
 
+  // Initial mount ignite -> settle timer (runs once if mounted already OVER_LIMIT)
+  useEffect(() => {
+    if (active) {
+      timerRef.current = setTimeout(() => setPhase("settle"), 1200);
+    }
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Subsequent active transitions only (never canceled by phase state changes)
   useEffect(() => {
     const wasActive = prevActive.current;
     prevActive.current = active;
+    if (active === wasActive) return;
+
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
 
     if (active && !wasActive) {
       setPhase("ignite");
-      const t = setTimeout(() => setPhase("settle"), 1200);
-      return () => clearTimeout(t);
-    }
-
-    if (!active && wasActive) {
+      timerRef.current = setTimeout(() => setPhase("settle"), 1200);
+    } else if (!active && wasActive) {
       setPhase("extinguish");
-      const t = setTimeout(() => setPhase("idle"), 700);
-      return () => clearTimeout(t);
+      timerRef.current = setTimeout(() => setPhase("idle"), 700);
     }
-
-    if (active && phase === "ignite") {
-      const t = setTimeout(() => setPhase("settle"), 1200);
-      return () => clearTimeout(t);
-    }
-  }, [active, phase]);
+  }, [active]);
 
   const isIdle = phase === "idle";
 

@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { computeHeadroom, getStatusCopy, localToday } from "../../lib/headroomEngine.ts";
+import {
+  computeHeadroom,
+  formatMoney,
+  formatMoneyCompact,
+  getStatusCopy,
+  localToday,
+} from "../../lib/headroomEngine.ts";
 import { useHeadroomStore } from "../../store/useHeadroomStore.ts";
 import { useWorkspace } from "../WorkspaceContext.tsx";
 import { BurnEffect } from "../shell/BurnEffect.tsx";
@@ -57,7 +63,40 @@ export function VerdictBanner({ focus }: { focus: VerdictFocus }) {
 
   const today = localToday();
   const result = computeHeadroom(state, today, paydayShiftDays);
-  const copy = getStatusCopy(state, result, isMobile);
+  const baseCopy = getStatusCopy(state, result, isMobile);
+
+  const fmt = (n: number) =>
+    isMobile
+      ? formatMoneyCompact(n, state.currency)
+      : formatMoney(n, state.currency);
+
+  const copy =
+    result.statusReason === "safe"
+      ? focus === "bills"
+        ? {
+            headline: "Your upcoming bills are covered.",
+            detail: `${result.upcomingBills.length} bill${
+              result.upcomingBills.length === 1 ? "" : "s"
+            } before payday (${fmt(result.upcomingBillsTotal)}), leaving ${fmt(
+              result.postPurchaseHeadroom
+            )} free.`,
+          }
+        : focus === "subscriptions"
+          ? {
+              headline: "Subscriptions fit — here's what you can trim.",
+              detail: `${fmt(result.upcomingSubsTotal)} charges before payday (${fmt(
+                result.annualizedActiveSubs
+              )}/yr active).`,
+            }
+          : focus === "scenario"
+            ? {
+                headline: "You still hold up with this delay.",
+                detail: `${result.daysUntilPayday} days to effective payday, with ${fmt(
+                  result.postPurchaseHeadroom
+                )} free after essentials.`,
+              }
+            : baseCopy
+      : baseCopy;
 
   const badgeStyles =
     result.status === "SAFE"

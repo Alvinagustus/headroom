@@ -80,7 +80,7 @@ export function TruthStrip() {
           <div className="min-w-0 sm:border-l sm:border-line sm:pl-4">
             <div className="text-[11px] font-medium text-ink-2">Daily Allowance</div>
             <div className="num text-base font-bold leading-[1.15] text-ink sm:text-lg">
-              {fmt(res.dailyAllowanceAfter)}/d
+              {fmt(Math.max(0, res.dailyAllowanceAfter))}/d
             </div>
           </div>
         )}

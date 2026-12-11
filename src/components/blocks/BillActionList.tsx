@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   addDays,
   computeHeadroom,
@@ -30,6 +30,10 @@ export function BillActionList({
 
   const [activeFilter, setActiveFilter] = useState<BillFilter>(initialFilter);
   const [confirmBill, setConfirmBill] = useState<BillItem | null>(null);
+
+  useEffect(() => {
+    setActiveFilter(initialFilter);
+  }, [initialFilter]);
 
   const today = localToday();
   const res = computeHeadroom(state, today, paydayShiftDays);
