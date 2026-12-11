@@ -87,7 +87,7 @@ interface HeadroomStore {
   confirmBalance(amount: number): void;
   startNewCycle(nextPayday: string, newBalance: number): void;
   setActivePurchase(p?: PurchaseContext, recordHistory?: boolean): void;
-  setPaydayShift(days: number): void;
+  setPaydayShift(days: number, recordHistory?: boolean): void;
   setStreamingResponse(raw: string | null): void;
   commitResponse(response: string, signature: string, intent?: string): void;
   setComposing(b: boolean, error?: string | null): void;
@@ -438,13 +438,15 @@ export const useHeadroomStore = create<HeadroomStore>()(
         });
       },
 
-      setPaydayShift: (days) => {
+      setPaydayShift: (days, recordHistory = true) => {
         const cur = get();
         const clamped = Math.min(14, Math.max(0, Math.round(days)));
         set({
-          history: pushSnapshot(cur),
+          ...(recordHistory ? { history: pushSnapshot(cur) } : {}),
           paydayShiftDays: clamped,
-          lastUndoLabel: clamped > 0 ? `Payday +${clamped}d` : "Reset payday shift",
+          ...(recordHistory
+            ? { lastUndoLabel: clamped > 0 ? `Payday +${clamped}d` : "Reset payday shift" }
+            : {}),
         });
       },
 

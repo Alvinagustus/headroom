@@ -32,8 +32,8 @@ const STARTER_INTENTS_USD = [
 const STARTER_INTENTS_IDR = [
   "beli headphone 1,2 juta",
   "Gaji mundur 3 hari, tagihan mana yang bisa digeser?",
-  "Which subscriptions am I wasting?",
-  "How much can I spend per day?",
+  "Langganan mana yang paling boros?",
+  "Berapa batas belanja per hari sampai gajian?",
 ];
 
 export default function HeadroomPage() {

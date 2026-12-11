@@ -58,7 +58,7 @@ export function ScenarioControl() {
           max={14}
           step={1}
           value={paydayShiftDays}
-          onChange={(e) => setPaydayShift(Number(e.target.value))}
+          onChange={(e) => setPaydayShift(Number(e.target.value), false)}
           className="ledger-range w-full"
         />
 

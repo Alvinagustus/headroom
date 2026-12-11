@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { CalendarCheck, Plus, Trash2, X } from "lucide-react";
-import { addDays, localToday } from "../../lib/headroomEngine.ts";
+import { addDays, formatMoney, localToday } from "../../lib/headroomEngine.ts";
 import { useHeadroomStore } from "../../store/useHeadroomStore.ts";
 
 export function EditDataDrawer({
@@ -197,7 +197,7 @@ export function EditDataDrawer({
                 <div className="min-w-0">
                   <div className="truncate font-medium text-ink">{b.name}</div>
                   <div className="num text-ink-2">
-                    {b.amount} · due {b.dueDate}
+                    {formatMoney(b.amount, state.currency)} · due {b.dueDate}
                   </div>
                 </div>
                 <button
@@ -284,7 +284,7 @@ export function EditDataDrawer({
                 <div className="min-w-0">
                   <div className="truncate font-medium text-ink">{s.name}</div>
                   <div className="num text-ink-2">
-                    {s.monthlyCost}/mo · {s.status}
+                    {formatMoney(s.monthlyCost, state.currency)}/mo · {s.status}
                   </div>
                 </div>
                 <button
@@ -360,7 +360,9 @@ export function EditDataDrawer({
               >
                 <div className="min-w-0">
                   <div className="truncate font-medium text-ink">{o.label}</div>
-                  <div className="num text-ink-2">Saves {o.savingsAmount}</div>
+                  <div className="num text-ink-2">
+                    Saves {formatMoney(o.savingsAmount, state.currency)}
+                  </div>
                 </div>
                 <button
                   type="button"

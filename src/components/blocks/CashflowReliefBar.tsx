@@ -30,7 +30,7 @@ export function CashflowReliefBar() {
     );
   }
 
-  const targetSafe = state.dailyEssentialRate * 2;
+  const targetSafe = Math.max(state.dailyEssentialRate * 2, res.owedAfterPayday);
   const deficitToZero = Math.max(0, -res.postPurchaseHeadroom);
   const deficitToSafe = Math.max(0, targetSafe - res.postPurchaseHeadroom);
   const recovered = res.activeOffsetSavings;
