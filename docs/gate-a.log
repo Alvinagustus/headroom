@@ -1,0 +1,21 @@
+=== HEADROOM GATE A LIVE PROOF ===
+Timestamp: 2026-12-11T01:33:10.354Z
+Mode: OpenUI Gateway (cloud: true)
+BaseURL: https://api.thesys.dev/v1
+Model: google/gemini-3.6-flash-free
+Renderer imported: function
+Spec root: Stack
+Chunks received: 3
+--- RAW STREAM ---
+]]>openui:content?thesys=true&libraryVersion=headroom-gate-a
+```openui-lang
+root = Stack([banner])
+banner = ProofBanner("purchase")
+```
+]]>openui:end
+--- PARSE RESULT ---
+root type: element
+incomplete: false
+errors: []
+unresolved: []
+orphaned: []

@@ -1,0 +1,401 @@
+{
+  "root": "Stack",
+  "components": {
+    "Stack": {
+      "signature": "Stack(children: (VerdictBanner | HeadroomClearanceMeter | TruthBreakdownTable | PurchaseImpactCard | QuickOffsetToggles | BillTimeline | BillActionList | SubscriptionCutDeck | CashflowReliefBar | NextQuestionChips | ScenarioControl | Columns)[])",
+      "description": "Root vertical layout container. Must always be the root component."
+    },
+    "Columns": {
+      "signature": "Columns(left: (VerdictBanner | HeadroomClearanceMeter | TruthBreakdownTable | PurchaseImpactCard | QuickOffsetToggles | BillTimeline | BillActionList | SubscriptionCutDeck | CashflowReliefBar | NextQuestionChips | ScenarioControl)[], right: (VerdictBanner | HeadroomClearanceMeter | TruthBreakdownTable | PurchaseImpactCard | QuickOffsetToggles | BillTimeline | BillActionList | SubscriptionCutDeck | CashflowReliefBar | NextQuestionChips | ScenarioControl)[])",
+      "description": "Two-column layout for exactly 2 complementary content blocks side by side."
+    },
+    "VerdictBanner": {
+      "signature": "VerdictBanner(focus: \"purchase\" | \"bills\" | \"subscriptions\" | \"scenario\" | \"overview\" | \"out_of_scope\")",
+      "description": "Primary verdict headline banner. Always place first to answer the user's question immediately."
+    },
+    "HeadroomClearanceMeter": {
+      "signature": "HeadroomClearanceMeter(compact?: boolean)",
+      "description": "Visual headroom gauge, daily spending allowance, and expandable ledger formula. Use when user asks how much they can spend per day or wants a clearance gauge."
+    },
+    "TruthBreakdownTable": {
+      "signature": "TruthBreakdownTable(editable?: boolean)",
+      "description": "Full itemized breakdown of Balance - Bills - Subs - Essentials - Buffer + Offsets - Purchase. Use when user asks WHY headroom is low or wants to inspect the math."
+    },
+    "PurchaseImpactCard": {
+      "signature": "PurchaseImpactCard(allowPriceSlider?: boolean)",
+      "description": "Evaluates the active purchase with before/after headroom and an interactive price slider. Always include with allowPriceSlider=true when hasPurchase is true."
+    },
+    "QuickOffsetToggles": {
+      "signature": "QuickOffsetToggles()",
+      "description": "Instant 0ms saving-lever toggles to recover cashflow. Recovery block: only include when status !== 'SAFE' or user asks what to cut."
+    },
+    "BillTimeline": {
+      "signature": "BillTimeline()",
+      "description": "Chronological timeline of bills due between today and effective payday."
+    },
+    "BillActionList": {
+      "signature": "BillActionList(filter?: \"all\" | \"before_payday\" | \"movable\", highlightIds?: string[])",
+      "description": "Actionable bill list with Mark Paid and Move Past Payday controls. Use filter='movable' when user asks which bills can move."
+    },
+    "SubscriptionCutDeck": {
+      "signature": "SubscriptionCutDeck(onlyBeforePayday?: boolean, highlightIds?: string[])",
+      "description": "Interactive subscription deck with monthly and annualized savings toggles. Use when user asks about subscriptions, wasting money, or what to cancel/cut."
+    },
+    "CashflowReliefBar": {
+      "signature": "CashflowReliefBar()",
+      "description": "Recovery progress bar showing how close toggles/cuts get to SAFE. Recovery block: ONLY include when status !== 'SAFE'."
+    },
+    "NextQuestionChips": {
+      "signature": "NextQuestionChips(chips: string[])",
+      "description": "2 to 3 clickable follow-up question chips placed LAST. Must contain NO digits and NO money words."
+    },
+    "ScenarioControl": {
+      "signature": "ScenarioControl()",
+      "description": "Interactive 0-14 day payday delay stepper. Always include when hasDelay is true or user asks about late/delayed payday."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Stack": {
+        "$ref": "#/$defs/Stack"
+      },
+      "Columns": {
+        "$ref": "#/$defs/Columns"
+      },
+      "VerdictBanner": {
+        "$ref": "#/$defs/VerdictBanner"
+      },
+      "HeadroomClearanceMeter": {
+        "$ref": "#/$defs/HeadroomClearanceMeter"
+      },
+      "TruthBreakdownTable": {
+        "$ref": "#/$defs/TruthBreakdownTable"
+      },
+      "PurchaseImpactCard": {
+        "$ref": "#/$defs/PurchaseImpactCard"
+      },
+      "QuickOffsetToggles": {
+        "$ref": "#/$defs/QuickOffsetToggles"
+      },
+      "BillTimeline": {
+        "$ref": "#/$defs/BillTimeline"
+      },
+      "BillActionList": {
+        "$ref": "#/$defs/BillActionList"
+      },
+      "SubscriptionCutDeck": {
+        "$ref": "#/$defs/SubscriptionCutDeck"
+      },
+      "CashflowReliefBar": {
+        "$ref": "#/$defs/CashflowReliefBar"
+      },
+      "NextQuestionChips": {
+        "$ref": "#/$defs/NextQuestionChips"
+      },
+      "ScenarioControl": {
+        "$ref": "#/$defs/ScenarioControl"
+      }
+    },
+    "required": [
+      "Stack",
+      "Columns",
+      "VerdictBanner",
+      "HeadroomClearanceMeter",
+      "TruthBreakdownTable",
+      "PurchaseImpactCard",
+      "QuickOffsetToggles",
+      "BillTimeline",
+      "BillActionList",
+      "SubscriptionCutDeck",
+      "CashflowReliefBar",
+      "NextQuestionChips",
+      "ScenarioControl"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Stack": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/VerdictBanner"
+                    },
+                    {
+                      "$ref": "#/$defs/HeadroomClearanceMeter"
+                    },
+                    {
+                      "$ref": "#/$defs/TruthBreakdownTable"
+                    },
+                    {
+                      "$ref": "#/$defs/PurchaseImpactCard"
+                    },
+                    {
+                      "$ref": "#/$defs/QuickOffsetToggles"
+                    },
+                    {
+                      "$ref": "#/$defs/BillTimeline"
+                    },
+                    {
+                      "$ref": "#/$defs/BillActionList"
+                    },
+                    {
+                      "$ref": "#/$defs/SubscriptionCutDeck"
+                    },
+                    {
+                      "$ref": "#/$defs/CashflowReliefBar"
+                    },
+                    {
+                      "$ref": "#/$defs/NextQuestionChips"
+                    },
+                    {
+                      "$ref": "#/$defs/ScenarioControl"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/Columns"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Root vertical layout container. Must always be the root component."
+      },
+      "VerdictBanner": {
+        "type": "object",
+        "properties": {
+          "focus": {
+            "type": "string",
+            "enum": [
+              "purchase",
+              "bills",
+              "subscriptions",
+              "scenario",
+              "overview",
+              "out_of_scope"
+            ]
+          }
+        },
+        "required": [
+          "focus"
+        ],
+        "additionalProperties": false,
+        "description": "Primary verdict headline banner. Always place first to answer the user's question immediately."
+      },
+      "HeadroomClearanceMeter": {
+        "type": "object",
+        "properties": {
+          "compact": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Visual headroom gauge, daily spending allowance, and expandable ledger formula. Use when user asks how much they can spend per day or wants a clearance gauge."
+      },
+      "TruthBreakdownTable": {
+        "type": "object",
+        "properties": {
+          "editable": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Full itemized breakdown of Balance - Bills - Subs - Essentials - Buffer + Offsets - Purchase. Use when user asks WHY headroom is low or wants to inspect the math."
+      },
+      "PurchaseImpactCard": {
+        "type": "object",
+        "properties": {
+          "allowPriceSlider": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Evaluates the active purchase with before/after headroom and an interactive price slider. Always include with allowPriceSlider=true when hasPurchase is true."
+      },
+      "QuickOffsetToggles": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "Instant 0ms saving-lever toggles to recover cashflow. Recovery block: only include when status !== 'SAFE' or user asks what to cut."
+      },
+      "BillTimeline": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "Chronological timeline of bills due between today and effective payday."
+      },
+      "BillActionList": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "enum": [
+              "all",
+              "before_payday",
+              "movable"
+            ]
+          },
+          "highlightIds": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Actionable bill list with Mark Paid and Move Past Payday controls. Use filter='movable' when user asks which bills can move."
+      },
+      "SubscriptionCutDeck": {
+        "type": "object",
+        "properties": {
+          "onlyBeforePayday": {
+            "type": "boolean"
+          },
+          "highlightIds": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Interactive subscription deck with monthly and annualized savings toggles. Use when user asks about subscriptions, wasting money, or what to cancel/cut."
+      },
+      "CashflowReliefBar": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "Recovery progress bar showing how close toggles/cuts get to SAFE. Recovery block: ONLY include when status !== 'SAFE'."
+      },
+      "NextQuestionChips": {
+        "type": "object",
+        "properties": {
+          "chips": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        },
+        "required": [
+          "chips"
+        ],
+        "additionalProperties": false,
+        "description": "2 to 3 clickable follow-up question chips placed LAST. Must contain NO digits and NO money words."
+      },
+      "ScenarioControl": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "Interactive 0-14 day payday delay stepper. Always include when hasDelay is true or user asks about late/delayed payday."
+      },
+      "Columns": {
+        "type": "object",
+        "properties": {
+          "left": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VerdictBanner"
+                },
+                {
+                  "$ref": "#/$defs/HeadroomClearanceMeter"
+                },
+                {
+                  "$ref": "#/$defs/TruthBreakdownTable"
+                },
+                {
+                  "$ref": "#/$defs/PurchaseImpactCard"
+                },
+                {
+                  "$ref": "#/$defs/QuickOffsetToggles"
+                },
+                {
+                  "$ref": "#/$defs/BillTimeline"
+                },
+                {
+                  "$ref": "#/$defs/BillActionList"
+                },
+                {
+                  "$ref": "#/$defs/SubscriptionCutDeck"
+                },
+                {
+                  "$ref": "#/$defs/CashflowReliefBar"
+                },
+                {
+                  "$ref": "#/$defs/NextQuestionChips"
+                },
+                {
+                  "$ref": "#/$defs/ScenarioControl"
+                }
+              ]
+            }
+          },
+          "right": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VerdictBanner"
+                },
+                {
+                  "$ref": "#/$defs/HeadroomClearanceMeter"
+                },
+                {
+                  "$ref": "#/$defs/TruthBreakdownTable"
+                },
+                {
+                  "$ref": "#/$defs/PurchaseImpactCard"
+                },
+                {
+                  "$ref": "#/$defs/QuickOffsetToggles"
+                },
+                {
+                  "$ref": "#/$defs/BillTimeline"
+                },
+                {
+                  "$ref": "#/$defs/BillActionList"
+                },
+                {
+                  "$ref": "#/$defs/SubscriptionCutDeck"
+                },
+                {
+                  "$ref": "#/$defs/CashflowReliefBar"
+                },
+                {
+                  "$ref": "#/$defs/NextQuestionChips"
+                },
+                {
+                  "$ref": "#/$defs/ScenarioControl"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "left",
+          "right"
+        ],
+        "additionalProperties": false,
+        "description": "Two-column layout for exactly 2 complementary content blocks side by side."
+      }
+    }
+  },
+  "id": "lib-3-0"
+}

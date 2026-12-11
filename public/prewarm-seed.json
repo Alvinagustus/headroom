@@ -1,0 +1,14 @@
+{
+  "can i safely buy $280 headphones?::lib-3-0|USD|tight_usd|OVER_LIMIT|purchase": {
+    "response": "root = Stack([v, cols, toggles, chips])\nv = VerdictBanner(\"purchase\")\ncols = Columns([pcard], [tbl])\npcard = PurchaseImpactCard(true)\ntbl = TruthBreakdownTable(true)\ntoggles = QuickOffsetToggles()\nchips = NextQuestionChips([\"What subscriptions can I pause?\", \"Which bills can move past payday?\", \"How much is safe to spend daily?\"])",
+    "signature": "lib-3-0|USD|tight_usd|OVER_LIMIT|purchase"
+  },
+  "payday is 3 days late. can i still buy $280 headphones, and which bills can move?::lib-3-0|USD|tight_usd|OVER_LIMIT|purchase": {
+    "response": "root = Stack([v, delay, purchase, bills, chips])\nv = VerdictBanner(\"scenario\")\ndelay = ScenarioControl()\npurchase = PurchaseImpactCard(true)\nbills = BillActionList(\"movable\")\nchips = NextQuestionChips([\"What subscriptions can I cancel?\", \"Show me the full breakdown\"])",
+    "signature": "lib-3-0|USD|tight_usd|OVER_LIMIT|purchase"
+  },
+  "which subscriptions am i wasting?::lib-3-0|USD|tight_usd|SAFE|none": {
+    "response": "root = Stack([v, subDeck, chips])\nv = VerdictBanner(\"subscriptions\")\nsubDeck = SubscriptionCutDeck(false, [\"s2\", \"s3\"])\nchips = NextQuestionChips([\"What bills are coming up?\", \"Can I see my full balance breakdown?\"])",
+    "signature": "lib-3-0|USD|tight_usd|SAFE|none"
+  }
+}

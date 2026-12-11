@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: #F7F6F2;
+  --card: #FFFFFF;
+  --line: #E5E3DC;
+  --ink: #141413;
+  --ink-2: #5C5A54;
+  --safe-fg: #156F48;
+  --safe-bg: #E9F5EE;
+  --tight-fg: #B45309;
+  --tight-bg: #FEF3C7;
+  --over-fg: #B91C1C;
+  --over-bg: #FEE2E2;
+}
+
+html,
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  caret-color: var(--ink);
+  text-underline-offset: 3px;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: #E5E1D5;
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Subtle ledger scrollbar matching the warm alabaster surface */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: #D5D2C8;
+  border-radius: 9999px;
+  border: 2px solid var(--canvas);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B8B4A8;
+}
+
+/* Bespoke ledger range slider */
+.ledger-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #E5E3DC;
+  outline: none;
+}
+
+.ledger-range-transparent {
+  background: transparent;
+}
+
+.ledger-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #141413;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(20, 20, 19, 0.24);
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+
+.ledger-range::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.ledger-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #141413;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(20, 20, 19, 0.24);
+  cursor: pointer;
+}
+
+.ledger-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #141413;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.formula {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+}
+
+@keyframes blockEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.openui-canvas > * {
+  animation: blockEnter 200ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .openui-canvas > * {
+    animation: none;
+  }
+}
